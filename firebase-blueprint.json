@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated creator profile storing owner identity and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "ChannelWorkspace": {
+      "title": "ChannelWorkspace",
+      "description": "Encoded YouTube channel workspace storing strategy, voice DNA, proof bank, and calibration learnings.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelName": { "type": "string", "maxLength": 120 },
+        "handle": { "type": "string", "maxLength": 80 },
+        "channelUrl": { "type": "string", "maxLength": 300 },
+        "niche": { "type": "string", "maxLength": 300 },
+        "targetAudience": { "type": "string", "maxLength": 1500 },
+        "pillars": { "type": "array", "description": "Up to 8 core content pillars" },
+        "voiceProfile": { "type": "string", "maxLength": 4000 },
+        "bannedWords": { "type": "array", "description": "Up to 30 banned vocabulary terms" },
+        "proofBank": { "type": "string", "maxLength": 5000 },
+        "weeklyCadence": { "type": "string", "maxLength": 200 },
+        "calibrationNotes": { "type": "string", "maxLength": 4000 },
+        "subscriberCount": { "type": "number" },
+        "avgViews": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "channelName", "handle", "niche", "createdAt", "updatedAt"]
+    },
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "End-to-end YouTube video pipeline item from pitch and packaging to script, publish checklist, repurposing, and postmortem.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "topic": { "type": "string", "maxLength": 500 },
+        "pillar": { "type": "string", "maxLength": 100 },
+        "stage": {
+          "type": "string",
+          "enum": ["pitch", "packaging", "scripting", "production", "ready", "published"]
+        },
+        "targetLength": { "type": "string", "maxLength": 40 },
+        "promiseStatement": { "type": "string", "maxLength": 600 },
+        "selectedTitle": { "type": "string", "maxLength": 160 },
+        "thumbnailConcept": { "type": "string", "maxLength": 800 },
+        "thumbnailHookText": { "type": "string", "maxLength": 80 },
+        "thumbnailBgUrl": { "type": "string", "maxLength": 300 },
+        "titleThumbnailPairs": { "type": "array" },
+        "hookScript": { "type": "string", "maxLength": 4000 },
+        "fullScript": { "type": "string", "maxLength": 25000 },
+        "retentionAudit": { "type": "string", "maxLength": 6000 },
+        "editorBrief": { "type": "string", "maxLength": 6000 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "publishChecklist": { "type": "array" },
+        "repurposing": { "type": "object" },
+        "metrics": { "type": "object" },
+        "postmortem": { "type": "string", "maxLength": 6000 },
+        "humanApprovedToPublish": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "channelId", "title", "topic", "stage", "humanApprovedToPublish", "createdAt", "updatedAt"]
+    },
+    "AgentRun": {
+      "title": "AgentRun",
+      "description": "Immutable log of an AI agent workflow execution inside a channel workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "videoId": { "type": "string", "maxLength": 128 },
+        "agentId": { "type": "string", "maxLength": 80 },
+        "agentName": { "type": "string", "maxLength": 120 },
+        "skillUsed": { "type": "string", "maxLength": 120 },
+        "prompt": { "type": "string", "maxLength": 4000 },
+        "output": { "type": "string", "maxLength": 20000 },
+        "groundingSources": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "channelId", "agentId", "agentName", "prompt", "output", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Creator user profile document scoped to owner UID."
+    },
+    "/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/ChannelWorkspace" },
+      "description": "YouTube channel workspace owned by the creator."
+    },
+    "/channels/{channelId}/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "Video production pipeline items belonging to a channel."
+    },
+    "/channels/{channelId}/agentRuns/{runId}": {
+      "schema": { "$ref": "#/entities/AgentRun" },
+      "description": "History of specialist agent runs for a channel."
+    }
+  }
+}
